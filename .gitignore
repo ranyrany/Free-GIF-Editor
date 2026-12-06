@@ -1,0 +1,6 @@
+# Internal prompt notes & OS junk
+prompt/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free GIF Editor - Smart GIF Studio</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Free GIF Editor - Smart GIF Studio">
+  <meta property="og:description" content="Edit your GIF files for free! Resize, downscale, crop, adjust FPS, and more directly in your browser.">
+  <meta property="og:image" content="logo.png">
+  <meta property="og:type" content="website">
+
+  <!-- Fonts: Pretendard & Inter -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==========================================
+       1. Header
+       ========================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <!-- 1. 좌측 로고 (클릭 시 https://컴수리샵.com 이동) -->
+      <a href="https://컴수리샵.com" target="_blank" rel="noopener noreferrer" class="header-logo-link" title="Visit 컴수리샵.com">
+        <img src="logo.png" alt="컴수리샵 Logo" class="header-logo">
+        <span class="logo-subtext">컴수리샵.com</span>
+      </a>
+
+      <!-- 2. 우측 타이틀 (Smart GIF Studio) -->
+      <div class="header-title-badge">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>Smart GIF Studio</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       Main Content Area
+       ========================================== -->
+  <main class="main-wrapper">
+
+    <!-- Global File Inputs (outside dropzones & views to avoid click bubbling recursion and display:none issues) -->
+    <input type="file" id="gifFileInput" accept=".gif,image/gif" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
+    <input type="file" id="creatorFileInput" accept=".jpg,.jpeg,.png,.webp,.bmp,image/jpeg,image/png,image/webp,image/bmp" multiple style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;">
+
+    <!-- ==========================================
+         View A: Upload Section
+         ========================================== -->
+    <section class="upload-view" id="uploadView">
+      <div class="hero-box">
+        <div class="hero-tag">
+          <i class="fa-solid fa-sparkles"></i>
+          <span>100% Free • Client-Side Security</span>
+        </div>
+
+        <h1 class="hero-title">Free GIF Editor</h1>
+        <p class="hero-subtitle">
+          Edit your GIF files for free! Enjoy a variety of free features including resizing, downscaling, cropping, FPS adjustment, and more.
+        </p>
+
+        <div class="security-notice-card">
+          <div class="notice-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <p class="notice-text">
+            All data is processed strictly within your computer's browser. None of your data is sent to external servers, allowing you to use it with peace of mind without worrying about data leaks.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher: Edit GIF vs Create GIF (Images -> GIF) -->
+      <div class="upload-mode-switcher" id="uploadModeSwitcher">
+        <button type="button" class="mode-switch-btn active" data-upload-mode="edit" id="tabModeEdit">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Edit GIF</span>
+          <small>기존 GIF 편집</small>
+        </button>
+        <button type="button" class="mode-switch-btn" data-upload-mode="create" id="tabModeCreate">
+          <i class="fa-solid fa-images"></i>
+          <span>Images → GIF</span>
+          <small>JPG·PNG로 GIF 만들기</small>
+        </button>
+      </div>
+
+      <!-- 5-A. Edit GIF Dropzone -->
+      <div class="dropzone-card" id="editDropzoneCard">
+        <div class="dropzone-area" id="dropzone">
+          <div class="dropzone-content">
+            <div class="dropzone-icon-circle">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <h3 class="dropzone-main-text">Drag and drop your GIF file here</h3>
+            <p class="dropzone-sub-text">or browse from your local computer</p>
+
+            <button type="button" class="btn-choose-file" id="chooseFileBtn">
+              <i class="fa-solid fa-folder-open"></i>
+              <span>Choose File</span>
+            </button>
+
+            <div class="dropzone-badge-row">
+              <span class="file-type-badge"><i class="fa-solid fa-image"></i> .GIF only</span>
+              <span class="file-type-badge secure"><i class="fa-solid fa-lock"></i> Zero Server Upload</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-B. Create GIF (Multiple Images) Dropzone -->
+      <div class="dropzone-card" id="creatorDropzoneCard" style="display: none;">
+        <div class="dropzone-area" id="creatorDropzone">
+          <div class="dropzone-content">
+            <div class="dropzone-icon-circle creator-theme">
+              <i class="fa-solid fa-images"></i>
+            </div>
+            <h3 class="dropzone-main-text">Drag and drop multiple images here</h3>
+            <p class="dropzone-sub-text">JPG, PNG, WebP 이미지를 여러 장 선택해 GIF를 만들어 보세요</p>
+
+            <button type="button" class="btn-choose-file" id="creatorChooseFilesBtn">
+              <i class="fa-solid fa-images"></i>
+              <span>Choose Images</span>
+            </button>
+
+            <div class="dropzone-badge-row">
+              <span class="file-type-badge"><i class="fa-solid fa-photo-film"></i> JPG · PNG · WebP</span>
+              <span class="file-type-badge"><i class="fa-solid fa-wand-sparkles"></i> Fade 전환 지원</span>
+              <span class="file-type-badge secure"><i class="fa-solid fa-lock"></i> Zero Server Upload</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         View B: Workspace View
+         ========================================== -->
+    <section class="workspace-view" id="workspaceView" style="display: none;">
+
+      <!-- Top Action Bar -->
+      <div class="workspace-top-bar">
+        <div class="file-meta-group">
+          <span class="file-status-indicator"><i class="fa-solid fa-circle-check"></i> Loaded</span>
+          <h2 class="workspace-filename" id="currentFileName">animation.gif</h2>
+          <span class="meta-pill" id="fileDimensionsPill"><i class="fa-solid fa-expand"></i> 0 × 0 px</span>
+          <span class="meta-pill" id="fileSizePill"><i class="fa-solid fa-hard-drive"></i> 0 KB</span>
+        </div>
+
+        <div class="top-bar-actions">
+          <button type="button" class="btn-mode-pill" id="btnSwitchToCreator" title="JPG/PNG 이미지로 새 GIF 만들기">
+            <i class="fa-solid fa-images"></i>
+            <span>Images → GIF</span>
+          </button>
+          <button type="button" class="btn-change-gif" id="changeGifBtn" title="Choose another GIF file and reset process">
+            <i class="fa-solid fa-folder-open"></i>
+            <span>Choose Another File</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="editor-grid">
+
+        <!-- [Left on Desktop / Top on Mobile] GIF Stages Column -->
+        <div class="gif-stage-column">
+
+          <!-- 0. Live Preview Panel (<Go!> 적용 전 실시간 미리보기) -->
+          <div class="stage-card live-preview-card" id="livePreviewCard" style="display: none; margin-bottom: 1.5rem;">
+            <div class="stage-card-header">
+              <div class="stage-title">
+                <i class="fa-solid fa-eye" style="color: #6366f1;"></i>
+                <span id="livePreviewTitle">Live Preview</span>
+                <span class="badge-live-tag" id="livePreviewBadge">적용 전 미리보기</span>
+              </div>
+              <div class="stage-actions">
+                <button type="button" class="btn-stage-tool" id="livePreviewPlayBtn" title="재생 / 일시정지">
+                  <i class="fa-solid fa-pause" id="livePreviewPlayIcon"></i>
+                </button>
+              </div>
+            </div>
+            <div class="live-preview-stage" id="livePreviewStage">
+              <div class="live-preview-loading" id="livePreviewLoading" style="display: none;">
+                <div class="spinner-circle small"></div>
+                <span>실시간 미리보기 준비 중...</span>
+              </div>
+              <canvas id="livePreviewCanvas" class="live-preview-canvas"></canvas>
+            </div>
+            <div class="live-preview-meta-bar">
+              <span class="live-meta-item" id="liveMetaDim"><i class="fa-solid fa-expand"></i> -</span>
+              <span class="live-meta-item" id="liveMetaFrames"><i class="fa-solid fa-layer-group"></i> -</span>
+              <span class="live-meta-item" id="liveMetaTiming"><i class="fa-solid fa-gauge-high"></i> -</span>
+              <span class="live-meta-note" id="liveMetaNote">실시간 미리보기 (&lt;Go!&gt; 클릭 시 최종 파일 생성)</span>
+            </div>
+          </div>
+
+          <!-- 1. Original GIF Panel (접기/펼치기 토글 가능) -->
+          <div class="stage-card" id="originalGifCard">
+            <div class="stage-card-header">
+              <div class="stage-title">
+                <button type="button" class="btn-panel-toggle" id="toggleOriginalGifBtn" title="패널 열기/닫기">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <i class="fa-solid fa-film" style="color: #6366f1;"></i>
+                <span>Original GIF</span>
+              </div>
+              <div class="stage-actions">
+                <button type="button" class="btn-stage-download" id="stageDownloadBtn" title="Download Original GIF">
+                  <i class="fa-solid fa-download"></i>
+                  <span>Download</span>
+                </button>
+                <div class="stage-zoom-group">
+                  <button type="button" class="btn-stage-tool" id="zoomInBtn" title="Zoom In"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                  <button type="button" class="btn-stage-tool" id="zoomOutBtn" title="Zoom Out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                  <button type="button" class="btn-stage-tool" id="resetZoomBtn" title="Fit"><i class="fa-solid fa-compress"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-collapsible-body" id="originalGifBody">
+              <div class="gif-viewport-wrap" id="gifViewportWrap">
+                <img id="activeGifImg" src="" alt="Original GIF" class="active-gif-element">
+              </div>
+
+              <div class="gif-info-dashboard" id="gifInfoDashboard">
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-hard-drive"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">용량</span>
+                    <span class="info-value" id="valFileSize">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-expand"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">해상도</span>
+                    <span class="info-value" id="valResolution">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">Frame Rate</span>
+                    <span class="info-value" id="valFps">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-layer-group"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">총 프레임 수</span>
+                    <span class="info-value" id="valFrameCount">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">총 재생시간</span>
+                    <span class="info-value" id="valDuration">-</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Unified Result Panel (<Go!> 누르면 생성/표시) -->
+          <div class="stage-card resized-stage-card" id="resizedGifCard" style="display: none; margin-top: 1.5rem;">
+            <div class="stage-card-header">
+              <div class="stage-title">
+                <button type="button" class="btn-panel-toggle" id="toggleResizedGifBtn" title="패널 열기/닫기">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <i class="fa-solid fa-sparkles" id="resultPanelIcon" style="color: #10b981;"></i>
+                <span id="resultPanelTitle">Resized GIF</span>
+                <span class="badge-dim-tag" id="resizedHeaderBadge">0 × 0 px</span>
+                <span class="badge-delta-tag" id="resultSizeDeltaBadge" style="display: none;"></span>
+              </div>
+              <div class="stage-actions">
+                <button type="button" class="btn-stage-download success-theme" id="resizedDownloadBtn" title="Download Result">
+                  <i class="fa-solid fa-download"></i>
+                  <span id="resizedDownloadLabel">Download</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="stage-collapsible-body" id="resizedGifBody">
+              <div class="processing-overlay-box" id="resizeProgressBarWrap" style="display: none;">
+                <div class="spinner-circle"></div>
+                <p class="processing-title" id="resizeProgressText">GIF 처리 중...</p>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill" id="resizeProgressBarFill" style="width: 0%;"></div>
+                </div>
+                <span class="progress-pct-num" id="resizeProgressPct">0%</span>
+              </div>
+
+              <div class="gif-viewport-wrap" id="resizedGifViewportWrap">
+                <img id="resizedGifImg" src="" alt="Result Preview" class="active-gif-element">
+                <video id="resizedVideoPlayer" controls loop autoplay muted playsinline class="active-gif-element" style="display: none;"></video>
+              </div>
+
+              <div class="gif-info-dashboard" id="resizedInfoDashboard">
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-hard-drive"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">용량</span>
+                    <span class="info-value" id="resFileSize">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-expand"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">해상도</span>
+                    <span class="info-value" id="resResolution">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">Frame Rate</span>
+                    <span class="info-value" id="resFps">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-layer-group"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">총 프레임 수</span>
+                    <span class="info-value" id="resFrameCount">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">총 재생시간</span>
+                    <span class="info-value" id="resDuration">-</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- [Right on Desktop / Bottom on Mobile] Editing Panel Container -->
+        <div class="edit-panel-column">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div class="panel-title-group">
+                <i class="fa-solid fa-toolbox" style="color: #6366f1;"></i>
+                <h3 id="panelMainTitle">Editor Tools</h3>
+              </div>
+              <span class="panel-status-tag" id="activeToolTag">Menu</span>
+            </div>
+
+            <!-- View 1: 9 Editor Tools Button Grid -->
+            <div class="editor-tools-grid-view" id="editorToolsGridView">
+              <div class="editor-tools-grid" id="editorToolsGrid">
+                <button type="button" class="editor-tool-btn" data-tool="resize" title="Resize">
+                  <i class="fa-solid fa-expand"></i>
+                  <span>Resize</span>
+                </button>
+                <button type="button" class="editor-tool-btn" data-tool="crop" title="Crop">
+                  <i class="fa-solid fa-crop-simple"></i>
+                  <span>Crop</span>
+                </button>
+                <button type="button" class="editor-tool-btn" data-tool="downsizing" title="Downsizing">
+                  <i class="fa-solid fa-compress"></i>
+                  <span>Downsizing</span>
+                </button>
+                <button type="button" class="editor-tool-btn" data-tool="convert" title="Format Convert">
+                  <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                  <span>Format Convert</span>
+                </button>
+                <button type="button" class="editor-tool-btn" data-tool="rotate" title="Rotate">
+                  <i class="fa-solid fa-rotate-right"></i>
+                  <span>Rotate</span>
+                </button>
+                <button type="button" class="editor-tool-btn" data-tool="optimize" title="Optimize">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>Optimize</span>
+                </button>
+                <button type="button" class="editor-tool-btn" data-tool="reverse" title="Reverse">
+                  <i class="fa-solid fa-backward"></i>
+                  <span>Reverse</span>
+                </button>
+                <button type="button" class="editor-tool-btn" data-tool="speed" title="Speed">
+                  <i class="fa-solid fa-gauge-high"></i>
+                  <span>Speed</span>
+                </button>
+                <button type="button" class="editor-tool-btn" data-tool="cut" title="Cut">
+                  <i class="fa-solid fa-scissors"></i>
+                  <span>Cut</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- View 2: Resize 전용 서브 패널 -->
+            <div class="tool-subpanel" id="resizeSubPanel" style="display: none;">
+              <div class="subpanel-header">
+                <div class="subpanel-title-row">
+                  <h4><i class="fa-solid fa-expand" style="color: #6366f1;"></i> Resize Dimensions</h4>
+                  <span class="subpanel-desc">X축(가로)과 Y축(세로) 슬라이더로 크기를 조절하세요.</span>
+                </div>
+              </div>
+
+              <div class="subpanel-body">
+                <div class="slider-control-card">
+                  <div class="slider-label-row">
+                    <span class="axis-badge x-axis"><i class="fa-solid fa-arrows-left-right"></i> X축 (Width)</span>
+                    <div class="slider-val-wrap">
+                      <input type="number" id="inputResizeWidth" class="slider-num-input" value="0" min="1">
+                      <span class="unit-text">px</span>
+                      <span class="pct-badge" id="xPctBadge">(100%)</span>
+                    </div>
+                  </div>
+                  <input type="range" id="sliderWidth" min="1" max="1000" value="100" class="custom-range-slider">
+                  <div class="slider-range-limits">
+                    <span id="xMinLabel">Min: 5%</span>
+                    <span id="xMaxLabel">Max: 300%</span>
+                  </div>
+                </div>
+
+                <div class="aspect-lock-divider">
+                  <div class="lock-divider-line"></div>
+                  <button type="button" class="btn-aspect-lock locked" id="btnAspectLock" title="비율 고정 (클릭하면 비율 해제)">
+                    <i class="fa-solid fa-lock" id="aspectLockIcon"></i>
+                    <span id="aspectLockText">비율 유지 (Locked)</span>
+                  </button>
+                  <div class="lock-divider-line"></div>
+                </div>
+
+                <div class="slider-control-card">
+                  <div class="slider-label-row">
+                    <span class="axis-badge y-axis"><i class="fa-solid fa-arrows-up-down"></i> Y축 (Height)</span>
+                    <div class="slider-val-wrap">
+                      <input type="number" id="inputResizeHeight" class="slider-num-input" value="0" min="1">
+                      <span class="unit-text">px</span>
+                      <span class="pct-badge" id="yPctBadge">(100%)</span>
+                    </div>
+                  </div>
+                  <input type="range" id="sliderHeight" min="1" max="1000" value="100" class="custom-range-slider">
+                  <div class="slider-range-limits">
+                    <span id="yMinLabel">Min: 5%</span>
+                    <span id="yMaxLabel">Max: 300%</span>
+                  </div>
+                </div>
+
+                <div class="quick-preset-container">
+                  <span class="preset-title">빠른 프리셋:</span>
+                  <div class="preset-chips-list">
+                    <button type="button" class="scale-chip" data-scale="0.25">25%</button>
+                    <button type="button" class="scale-chip" data-scale="0.5">50%</button>
+                    <button type="button" class="scale-chip" data-scale="0.75">75%</button>
+                    <button type="button" class="scale-chip active-chip" data-scale="1.0">100% (원래 크기)</button>
+                    <button type="button" class="scale-chip" data-scale="1.5">150%</button>
+                    <button type="button" class="scale-chip" data-scale="2.0">200%</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="subpanel-footer">
+                <button type="button" class="btn-subpanel-back" id="btnResizeBack" title="Editor Tools 메뉴로 돌아가기">
+                  <i class="fa-solid fa-arrow-left"></i>
+                  <span>Back</span>
+                </button>
+                <button type="button" class="btn-subpanel-go" id="btnResizeGo" title="Resize 실행">
+                  <i class="fa-solid fa-play"></i>
+                  <span>Go!</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- View 3: Crop 전용 서브 패널 -->
+            <div class="tool-subpanel" id="cropSubPanel" style="display: none;">
+              <div class="subpanel-header">
+                <div class="subpanel-title-row">
+                  <h4><i class="fa-solid fa-crop-simple" style="color: #6366f1;"></i> Crop Aspect Ratio</h4>
+                  <span class="subpanel-desc">원하는 비율로 자르거나 빈 공간을 단색으로 채웁니다.</span>
+                </div>
+              </div>
+              <div class="subpanel-body">
+                <div class="tool-control-card">
+                  <span class="control-section-label">목표 비율 선택</span>
+                  <div class="option-chip-grid" id="cropRatioChips">
+                    <button type="button" class="option-chip active" data-ratio="1:1">1:1 <small>정사각형</small></button>
+                    <button type="button" class="option-chip" data-ratio="4:3">4:3 <small>표준</small></button>
+                    <button type="button" class="option-chip" data-ratio="16:9">16:9 <small>와이드</small></button>
+                    <button type="button" class="option-chip" data-ratio="9:16">9:16 <small>쇼츠/릴스</small></button>
+                    <button type="button" class="option-chip" data-ratio="3:4">3:4 <small>세로</small></button>
+                    <button type="button" class="option-chip" data-ratio="4:5">4:5 <small>인스타</small></button>
+                    <button type="button" class="option-chip" data-ratio="custom">직접 입력</button>
+                  </div>
+                  <div class="custom-ratio-row" id="cropCustomRatioRow" style="display: none;">
+                    <input type="number" id="cropCustomW" class="slider-num-input" value="16" min="1" max="100">
+                    <span class="ratio-colon">:</span>
+                    <input type="number" id="cropCustomH" class="slider-num-input" value="9" min="1" max="100">
+                  </div>
+                </div>
+
+                <div class="tool-control-card">
+                  <span class="control-section-label">빈 공간 처리 방식</span>
+                  <div class="mode-radio-group">
+                    <label class="mode-radio-card active" id="cropModeCoverLabel">
+                      <input type="radio" name="cropMode" value="cover" checked>
+                      <div class="mode-radio-content">
+                        <strong><i class="fa-solid fa-up-right-and-down-left-from-center"></i> 빈 공간 없이 확대 크롭</strong>
+                        <span>이미지를 비율에 맞춰 꽉 채우고 넘치는 부분을 잘라냅니다.</span>
+                      </div>
+                    </label>
+                    <label class="mode-radio-card" id="cropModeContainLabel">
+                      <input type="radio" name="cropMode" value="contain">
+                      <div class="mode-radio-content">
+                        <strong><i class="fa-solid fa-fill-drip"></i> 빈 공간 단색 채우기</strong>
+                        <span>원본 전체를 유지하고 남는 여백을 선택한 색상으로 채웁니다.</span>
+                      </div>
+                    </label>
+                  </div>
+
+                  <div class="color-picker-row" id="cropBgColorRow" style="display: none;">
+                    <span class="control-inline-label">여백 색상:</span>
+                    <input type="color" id="cropBgColorInput" value="#000000" class="color-swatch-input">
+                    <div class="quick-color-dots" id="cropQuickColors">
+                      <button type="button" class="color-dot active" data-color="#000000" style="background:#000000;" title="검정"></button>
+                      <button type="button" class="color-dot" data-color="#ffffff" style="background:#ffffff;" title="흰색"></button>
+                      <button type="button" class="color-dot" data-color="#1e293b" style="background:#1e293b;" title="다크 슬레이트"></button>
+                      <button type="button" class="color-dot" data-color="#f1f5f9" style="background:#f1f5f9;" title="밝은 회색"></button>
+                      <button type="button" class="color-dot" data-color="#6366f1" style="background:#6366f1;" title="인디고"></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="preview-summary-bar" id="cropEstimateBar">
+                  <i class="fa-solid fa-ruler-combined"></i>
+                  <span id="cropEstimateText">예상 해상도: 계산 중...</span>
+                </div>
+              </div>
+              <div class="subpanel-footer">
+                <button type="button" class="btn-subpanel-back" data-back="true">
+                  <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                </button>
+                <button type="button" class="btn-subpanel-go" id="btnCropGo">
+                  <i class="fa-solid fa-play"></i><span>Go!</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- View 4: Downsizing 전용 서브 패널 -->
+            <div class="tool-subpanel" id="downsizingSubPanel" style="display: none;">
+              <div class="subpanel-header">
+                <div class="subpanel-title-row">
+                  <h4><i class="fa-solid fa-compress" style="color: #6366f1;"></i> Downsizing (용량 줄이기)</h4>
+                  <span class="subpanel-desc">원하는 축소 방법을 하나 이상 체크하여 적용하세요.</span>
+                </div>
+              </div>
+              <div class="subpanel-body">
+                <div class="tool-control-card check-option-card">
+                  <label class="check-card-header">
+                    <input type="checkbox" id="chkDownsizeScale" checked>
+                    <span class="check-card-title"><i class="fa-solid fa-down-left-and-up-right-to-center"></i> 사이즈 축소</span>
+                    <span class="pct-badge" id="downsizeScalePctLabel">70%</span>
+                  </label>
+                  <div class="check-card-detail" id="downsizeScaleDetail">
+                    <input type="range" id="sliderDownsizeScale" min="20" max="95" step="5" value="70" class="custom-range-slider">
+                    <div class="slider-range-limits">
+                      <span>20% (최소)</span>
+                      <span id="downsizeDimPreview">-</span>
+                      <span>95%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tool-control-card check-option-card">
+                  <label class="check-card-header">
+                    <input type="checkbox" id="chkDownsizeDropFrames">
+                    <span class="check-card-title"><i class="fa-solid fa-layer-group"></i> 프레임 삭제</span>
+                    <span class="control-badge-subtle">재생시간 유지</span>
+                  </label>
+                  <div class="check-card-detail" id="downsizeDropDetail" style="display: none;">
+                    <div class="option-chip-grid cols-3" id="downsizeDropModeChips">
+                      <button type="button" class="option-chip" data-drop="3">3장 중 1장 삭제<small>~33% 감소</small></button>
+                      <button type="button" class="option-chip active" data-drop="2">2장 중 1장 삭제<small>~50% 감소</small></button>
+                      <button type="button" class="option-chip" data-drop="4">3장 중 2장 삭제<small>~66% 감소</small></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tool-control-card check-option-card">
+                  <label class="check-card-header">
+                    <input type="checkbox" id="chkDownsizeReduceRes">
+                    <span class="check-card-title"><i class="fa-solid fa-palette"></i> 해상도 / 화질 낮추기</span>
+                    <span class="control-badge-subtle">색상·디테일 축소</span>
+                  </label>
+                  <div class="check-card-detail" id="downsizeResDetail" style="display: none;">
+                    <div class="option-chip-grid cols-3" id="downsizeQualityChips">
+                      <button type="button" class="option-chip" data-quality="light">약하게<small>128색</small></button>
+                      <button type="button" class="option-chip active" data-quality="medium">보통<small>64색</small></button>
+                      <button type="button" class="option-chip" data-quality="strong">강하게<small>32색</small></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="subpanel-footer">
+                <button type="button" class="btn-subpanel-back" data-back="true">
+                  <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                </button>
+                <button type="button" class="btn-subpanel-go" id="btnDownsizeGo">
+                  <i class="fa-solid fa-play"></i><span>Go!</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- View 5: Format Convert (MP4 / JPG) 전용 서브 패널 -->
+            <div class="tool-subpanel" id="convertSubPanel" style="display: none;">
+              <div class="subpanel-header">
+                <div class="subpanel-title-row">
+                  <h4><i class="fa-solid fa-arrow-right-arrow-left" style="color: #6366f1;"></i> Format Convert</h4>
+                  <span class="subpanel-desc">GIF를 MP4 동영상 또는 JPG 이미지로 변환합니다.</span>
+                </div>
+              </div>
+              <div class="subpanel-body">
+                <div class="tool-control-card">
+                  <span class="control-section-label">변환할 파일 형식</span>
+                  <div class="segmented-tabs" id="convertFormatTabs">
+                    <button type="button" class="seg-tab active" data-format="mp4">
+                      <i class="fa-solid fa-video"></i> MP4 동영상
+                    </button>
+                    <button type="button" class="seg-tab" data-format="jpg">
+                      <i class="fa-solid fa-image"></i> JPG 이미지
+                    </button>
+                  </div>
+                </div>
+
+                <div class="tool-control-card" id="convertMp4Options">
+                  <span class="control-section-label">MP4 반복 재생 횟수</span>
+                  <div class="option-chip-grid cols-3" id="convertMp4LoopChips">
+                    <button type="button" class="option-chip active" data-loops="1">1회 재생</button>
+                    <button type="button" class="option-chip" data-loops="2">2회 반복</button>
+                    <button type="button" class="option-chip" data-loops="3">3회 반복</button>
+                  </div>
+                  <div class="color-picker-row" style="margin-top: 0.75rem;">
+                    <span class="control-inline-label">투명 배경색:</span>
+                    <input type="color" id="convertMp4BgColor" value="#000000" class="color-swatch-input">
+                    <span class="sub-hint-text">투명 GIF의 배경에 적용됩니다.</span>
+                  </div>
+                </div>
+
+                <div class="tool-control-card" id="convertJpgOptions" style="display: none;">
+                  <span class="control-section-label">JPG 추출 방식</span>
+                  <div class="mode-radio-group">
+                    <label class="mode-radio-card active" id="jpgModeSingleLabel">
+                      <input type="radio" name="jpgExtractMode" value="single" checked>
+                      <div class="mode-radio-content">
+                        <strong>선택한 1개 프레임 (.jpg)</strong>
+                        <span>원하는 장면을 골라 단일 JPG 파일로 저장합니다.</span>
+                      </div>
+                    </label>
+                    <label class="mode-radio-card" id="jpgModeAllLabel">
+                      <input type="radio" name="jpgExtractMode" value="all">
+                      <div class="mode-radio-content">
+                        <strong>전체 프레임 모두 추출 (.zip)</strong>
+                        <span>모든 프레임을 JPG로 변환해 ZIP 파일로 묶어 저장합니다.</span>
+                      </div>
+                    </label>
+                  </div>
+
+                  <div class="frame-picker-box" id="jpgSingleFrameBox">
+                    <div class="slider-label-row" style="margin-bottom: 0.35rem;">
+                      <span class="control-inline-label">프레임 선택</span>
+                      <span class="pct-badge" id="jpgFrameIdxLabel">1 / 1</span>
+                    </div>
+                    <input type="range" id="sliderJpgFrame" min="1" max="1" value="1" class="custom-range-slider">
+                    <div class="mini-canvas-preview-wrap">
+                      <canvas id="jpgFramePreviewCanvas" class="mini-preview-canvas"></canvas>
+                    </div>
+                  </div>
+
+                  <div class="slider-label-row" style="margin-top: 0.75rem; margin-bottom: 0.25rem;">
+                    <span class="control-inline-label">JPG 화질</span>
+                    <span class="pct-badge" id="jpgQualityLabel">92%</span>
+                  </div>
+                  <input type="range" id="sliderJpgQuality" min="50" max="100" value="92" class="custom-range-slider">
+                </div>
+              </div>
+              <div class="subpanel-footer">
+                <button type="button" class="btn-subpanel-back" data-back="true">
+                  <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                </button>
+                <button type="button" class="btn-subpanel-go" id="btnConvertGo">
+                  <i class="fa-solid fa-play"></i><span>Go!</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- View 6: Rotate & Flip 전용 서브 패널 -->
+            <div class="tool-subpanel" id="rotateSubPanel" style="display: none;">
+              <div class="subpanel-header">
+                <div class="subpanel-title-row">
+                  <h4><i class="fa-solid fa-rotate-right" style="color: #6366f1;"></i> Rotate &amp; Flip</h4>
+                  <span class="subpanel-desc">90°/180°/270° 회전 및 상하/좌우 반전을 조합할 수 있습니다.</span>
+                </div>
+              </div>
+              <div class="subpanel-body">
+                <div class="tool-control-card">
+                  <span class="control-section-label">회전 각도 (시계 방향)</span>
+                  <div class="option-chip-grid cols-4" id="rotateAngleChips">
+                    <button type="button" class="option-chip active" data-angle="0">0°</button>
+                    <button type="button" class="option-chip" data-angle="90">90°</button>
+                    <button type="button" class="option-chip" data-angle="180">180°</button>
+                    <button type="button" class="option-chip" data-angle="270">270°</button>
+                  </div>
+                </div>
+
+                <div class="tool-control-card">
+                  <span class="control-section-label">뒤집기 (반전)</span>
+                  <div class="flip-btn-row">
+                    <button type="button" class="flip-toggle-btn" id="btnFlipH">
+                      <i class="fa-solid fa-left-right"></i>
+                      <span>좌우 반전</span>
+                    </button>
+                    <button type="button" class="flip-toggle-btn" id="btnFlipV">
+                      <i class="fa-solid fa-up-down"></i>
+                      <span>상하 반전</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="tool-control-card rotate-preview-card">
+                  <span class="control-section-label">방향 요약</span>
+                  <div class="rotate-preview-stage">
+                    <img id="rotatePreviewImg" src="" alt="Rotate Preview" class="rotate-preview-img">
+                  </div>
+                  <span class="sub-hint-text" id="rotateSummaryText">현재 설정: 변경 없음</span>
+                </div>
+              </div>
+              <div class="subpanel-footer">
+                <button type="button" class="btn-subpanel-back" data-back="true">
+                  <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                </button>
+                <button type="button" class="btn-subpanel-go" id="btnRotateGo">
+                  <i class="fa-solid fa-play"></i><span>Go!</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- View 7: Optimize 전용 서브 패널 -->
+            <div class="tool-subpanel" id="optimizeSubPanel" style="display: none;">
+              <div class="subpanel-header">
+                <div class="subpanel-title-row">
+                  <h4><i class="fa-solid fa-wand-magic-sparkles" style="color: #6366f1;"></i> Optimize GIF</h4>
+                  <span class="subpanel-desc">중복 프레임 병합, 프레임 차분(Delta) 및 팔레트 압축으로 화질 손실 없이 용량을 정리합니다.</span>
+                </div>
+              </div>
+              <div class="subpanel-body">
+                <div class="tool-control-card">
+                  <span class="control-section-label">최적화 강도 선택</span>
+                  <div class="mode-radio-group" id="optimizeLevelGroup">
+                    <label class="mode-radio-card active">
+                      <input type="radio" name="optimizeLevel" value="lossless" checked>
+                      <div class="mode-radio-content">
+                        <strong><i class="fa-solid fa-gem"></i> 무손실 최적화 (추천)</strong>
+                        <span>화질 손실 없이 변경된 픽셀 영역만 기록하고 중복 프레임·팔레트를 정리합니다.</span>
+                      </div>
+                    </label>
+                    <label class="mode-radio-card">
+                      <input type="radio" name="optimizeLevel" value="balanced">
+                      <div class="mode-radio-content">
+                        <strong><i class="fa-solid fa-scale-balanced"></i> 균형 최적화 (미세 압축)</strong>
+                        <span>눈에 띄지 않는 미세 픽셀 차이를 투명 처리하여 용량을 더 크게 절감합니다.</span>
+                      </div>
+                    </label>
+                    <label class="mode-radio-card">
+                      <input type="radio" name="optimizeLevel" value="strong">
+                      <div class="mode-radio-content">
+                        <strong><i class="fa-solid fa-feather-pointed"></i> 최대 압축 (128색)</strong>
+                        <span>128색 최적화 팔레트와 강화된 차분 압축으로 용량을 최대한 줄입니다.</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="subpanel-footer">
+                <button type="button" class="btn-subpanel-back" data-back="true">
+                  <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                </button>
+                <button type="button" class="btn-subpanel-go" id="btnOptimizeGo">
+                  <i class="fa-solid fa-play"></i><span>Go!</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- View 8: Reverse 전용 서브 패널 -->
+            <div class="tool-subpanel" id="reverseSubPanel" style="display: none;">
+              <div class="subpanel-header">
+                <div class="subpanel-title-row">
+                  <h4><i class="fa-solid fa-backward" style="color: #6366f1;"></i> Reverse Animation</h4>
+                  <span class="subpanel-desc">GIF 프레임 순서를 거꾸로 뒤집어 역재생 애니메이션을 만듭니다.</span>
+                </div>
+              </div>
+              <div class="subpanel-body">
+                <div class="tool-control-card">
+                  <span class="control-section-label">역재생 방식</span>
+                  <div class="mode-radio-group" id="reverseModeGroup">
+                    <label class="mode-radio-card active">
+                      <input type="radio" name="reverseMode" value="reverse" checked>
+                      <div class="mode-radio-content">
+                        <strong><i class="fa-solid fa-backward-step"></i> 순수 역재생 (Reverse)</strong>
+                        <span>마지막 프레임부터 첫 프레임까지 반대로 재생합니다.</span>
+                      </div>
+                    </label>
+                    <label class="mode-radio-card">
+                      <input type="radio" name="reverseMode" value="boomerang">
+                      <div class="mode-radio-content">
+                        <strong><i class="fa-solid fa-repeat"></i> 왕복 부메랑 (Ping-Pong)</strong>
+                        <span>정방향 재생 후 끊김 없이 역방향으로 되감겨 반복됩니다.</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+                <div class="preview-summary-bar">
+                  <i class="fa-solid fa-film"></i>
+                  <span id="reverseEstimateText">원본 프레임을 역순으로 변환할 준비가 되었습니다.</span>
+                </div>
+              </div>
+              <div class="subpanel-footer">
+                <button type="button" class="btn-subpanel-back" data-back="true">
+                  <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                </button>
+                <button type="button" class="btn-subpanel-go" id="btnReverseGo">
+                  <i class="fa-solid fa-play"></i><span>Go!</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- View 9: Speed 전용 서브 패널 -->
+            <div class="tool-subpanel" id="speedSubPanel" style="display: none;">
+              <div class="subpanel-header">
+                <div class="subpanel-title-row">
+                  <h4><i class="fa-solid fa-gauge-high" style="color: #6366f1;"></i> Speed Control</h4>
+                  <span class="subpanel-desc">배속 또는 목표 FPS로 GIF 재생 속도를 조절합니다.</span>
+                </div>
+              </div>
+              <div class="subpanel-body">
+                <div class="tool-control-card">
+                  <div class="segmented-tabs" id="speedModeTabs">
+                    <button type="button" class="seg-tab active" data-speed-mode="multiplier">배속 조절 (x)</button>
+                    <button type="button" class="seg-tab" data-speed-mode="fps">목표 FPS 지정</button>
+                  </div>
+
+                  <div id="speedMultiplierBox" style="margin-top: 0.9rem;">
+                    <div class="slider-label-row">
+                      <span class="control-inline-label">재생 배속</span>
+                      <span class="pct-badge" id="speedMultValueLabel">1.5x</span>
+                    </div>
+                    <input type="range" id="sliderSpeedMult" min="0.25" max="4.0" step="0.05" value="1.5" class="custom-range-slider">
+                    <div class="preset-chips-list" id="speedPresetChips" style="margin-top: 0.5rem;">
+                      <button type="button" class="scale-chip" data-mult="0.25">0.25x</button>
+                      <button type="button" class="scale-chip" data-mult="0.5">0.5x</button>
+                      <button type="button" class="scale-chip" data-mult="0.75">0.75x</button>
+                      <button type="button" class="scale-chip" data-mult="1.0">1.0x</button>
+                      <button type="button" class="scale-chip active-chip" data-mult="1.5">1.5x</button>
+                      <button type="button" class="scale-chip" data-mult="2.0">2.0x</button>
+                      <button type="button" class="scale-chip" data-mult="3.0">3.0x</button>
+                    </div>
+                  </div>
+
+                  <div id="speedFpsBox" style="display: none; margin-top: 0.9rem;">
+                    <div class="slider-label-row">
+                      <span class="control-inline-label">목표 Frame Rate</span>
+                      <span class="pct-badge" id="speedFpsValueLabel">15 FPS</span>
+                    </div>
+                    <input type="range" id="sliderSpeedFps" min="1" max="50" step="1" value="15" class="custom-range-slider">
+                    <div class="slider-range-limits">
+                      <span>1 FPS (느림)</span>
+                      <span>50 FPS (최대)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="preview-summary-bar">
+                  <i class="fa-solid fa-stopwatch"></i>
+                  <span id="speedEstimateText">예상 재생시간: -</span>
+                </div>
+              </div>
+              <div class="subpanel-footer">
+                <button type="button" class="btn-subpanel-back" data-back="true">
+                  <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                </button>
+                <button type="button" class="btn-subpanel-go" id="btnSpeedGo">
+                  <i class="fa-solid fa-play"></i><span>Go!</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- View 10: Cut (구간 자르기) 전용 서브 패널 -->
+            <div class="tool-subpanel" id="cutSubPanel" style="display: none;">
+              <div class="subpanel-header">
+                <div class="subpanel-title-row">
+                  <h4><i class="fa-solid fa-scissors" style="color: #6366f1;"></i> Cut Animation</h4>
+                  <span class="subpanel-desc">시작 프레임과 종료 프레임을 지정해 원하는 구간만 잘라 저장합니다.</span>
+                </div>
+              </div>
+              <div class="subpanel-body">
+                <div class="cut-preview-grid">
+                  <div class="cut-thumb-card">
+                    <span class="cut-thumb-badge start">시작: #<span id="cutStartBadge">1</span></span>
+                    <canvas id="cutStartCanvas" class="mini-preview-canvas"></canvas>
+                  </div>
+                  <div class="cut-thumb-card">
+                    <span class="cut-thumb-badge end">종료: #<span id="cutEndBadge">1</span></span>
+                    <canvas id="cutEndCanvas" class="mini-preview-canvas"></canvas>
+                  </div>
+                </div>
+
+                <div class="slider-control-card">
+                  <div class="slider-label-row">
+                    <span class="axis-badge x-axis"><i class="fa-solid fa-play"></i> 시작 프레임</span>
+                    <div class="slider-val-wrap">
+                      <input type="number" id="inputCutStart" class="slider-num-input" value="1" min="1">
+                      <span class="unit-text" id="cutTotalFramesUnit1">/ 1</span>
+                    </div>
+                  </div>
+                  <input type="range" id="sliderCutStart" min="1" max="1" value="1" class="custom-range-slider">
+                </div>
+
+                <div class="slider-control-card">
+                  <div class="slider-label-row">
+                    <span class="axis-badge y-axis"><i class="fa-solid fa-flag-checkered"></i> 종료 프레임</span>
+                    <div class="slider-val-wrap">
+                      <input type="number" id="inputCutEnd" class="slider-num-input" value="1" min="1">
+                      <span class="unit-text" id="cutTotalFramesUnit2">/ 1</span>
+                    </div>
+                  </div>
+                  <input type="range" id="sliderCutEnd" min="1" max="1" value="1" class="custom-range-slider">
+                </div>
+
+                <div class="preview-summary-bar">
+                  <i class="fa-solid fa-scissors"></i>
+                  <span id="cutEstimateText">선택 구간: -</span>
+                </div>
+              </div>
+              <div class="subpanel-footer">
+                <button type="button" class="btn-subpanel-back" data-back="true">
+                  <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+                </button>
+                <button type="button" class="btn-subpanel-go" id="btnCutGo">
+                  <i class="fa-solid fa-play"></i><span>Go!</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ==========================================
+         View C: Images -> GIF Creator Workspace
+         ========================================== -->
+    <section class="workspace-view" id="creatorView" style="display: none;">
+
+      <!-- Creator Top Bar -->
+      <div class="workspace-top-bar">
+        <div class="file-meta-group">
+          <span class="file-status-indicator creator-status"><i class="fa-solid fa-images"></i> GIF Maker</span>
+          <h2 class="workspace-filename">Images → GIF Studio</h2>
+          <span class="meta-pill" id="creatorCountPill"><i class="fa-solid fa-layer-group"></i> 0장</span>
+          <span class="meta-pill" id="creatorDimPill"><i class="fa-solid fa-expand"></i> 0 × 0 px</span>
+        </div>
+
+        <div class="top-bar-actions">
+          <button type="button" class="btn-mode-pill" id="btnCreatorAddMoreTop" title="이미지 추가 업로드">
+            <i class="fa-solid fa-plus"></i>
+            <span>이미지 추가</span>
+          </button>
+          <button type="button" class="btn-mode-pill secondary" id="btnSwitchToEditor" title="GIF 편집 화면으로 이동">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Edit GIF</span>
+          </button>
+          <button type="button" class="btn-change-gif" id="btnCreatorReset" title="모든 이미지 초기화">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>초기화</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="editor-grid">
+
+        <!-- [Left on Desktop / Top on Mobile] Live Preview & Generated Result -->
+        <div class="gif-stage-column">
+
+          <!-- 1. Creator Real-Time Live Preview Card -->
+          <div class="stage-card live-preview-card" id="creatorLiveCard">
+            <div class="stage-card-header">
+              <div class="stage-title">
+                <i class="fa-solid fa-eye" style="color: #6366f1;"></i>
+                <span>Live Preview</span>
+                <span class="badge-live-tag" id="creatorLiveBadge">실시간 미리보기</span>
+              </div>
+              <div class="stage-actions">
+                <button type="button" class="btn-stage-tool" id="creatorPlayBtn" title="재생 / 일시정지">
+                  <i class="fa-solid fa-pause" id="creatorPlayIcon"></i>
+                </button>
+              </div>
+            </div>
+            <div class="live-preview-stage">
+              <canvas id="creatorPreviewCanvas" class="live-preview-canvas"></canvas>
+            </div>
+            <div class="live-preview-meta-bar">
+              <span class="live-meta-item" id="creatorMetaDim"><i class="fa-solid fa-expand"></i> -</span>
+              <span class="live-meta-item" id="creatorMetaFrames"><i class="fa-solid fa-layer-group"></i> -</span>
+              <span class="live-meta-item" id="creatorMetaDuration"><i class="fa-solid fa-stopwatch"></i> -</span>
+              <span class="live-meta-note">설정을 바꾸면 즉시 미리보기에 반영됩니다</span>
+            </div>
+          </div>
+
+          <!-- 2. Generated GIF Result Card (<Create GIF!> 클릭 시 표시) -->
+          <div class="stage-card resized-stage-card" id="creatorResultCard" style="display: none; margin-top: 1.5rem;">
+            <div class="stage-card-header">
+              <div class="stage-title">
+                <button type="button" class="btn-panel-toggle" id="toggleCreatorResultBtn" title="패널 열기/닫기">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <i class="fa-solid fa-sparkles" style="color: #10b981;"></i>
+                <span>Created GIF</span>
+                <span class="badge-dim-tag" id="creatorResultDimBadge">0 × 0 px</span>
+              </div>
+              <div class="stage-actions">
+                <button type="button" class="btn-mode-pill" id="btnEditCreatedGif" title="방금 만든 GIF를 9개 편집 도구로 이어서 편집">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>바로 편집</span>
+                </button>
+                <button type="button" class="btn-stage-download success-theme" id="btnCreatorDownload" title="생성된 GIF 다운로드">
+                  <i class="fa-solid fa-download"></i>
+                  <span>Download</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="stage-collapsible-body" id="creatorResultBody">
+              <div class="processing-overlay-box" id="creatorProgressWrap" style="display: none;">
+                <div class="spinner-circle"></div>
+                <p class="processing-title" id="creatorProgressText">GIF 생성 중...</p>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill" id="creatorProgressFill" style="width: 0%;"></div>
+                </div>
+                <span class="progress-pct-num" id="creatorProgressPct">0%</span>
+              </div>
+
+              <div class="gif-viewport-wrap" id="creatorResultViewport">
+                <img id="creatorResultImg" src="" alt="Created GIF" class="active-gif-element">
+              </div>
+
+              <div class="gif-info-dashboard" id="creatorResultDashboard">
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-hard-drive"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">용량</span>
+                    <span class="info-value" id="crFileSize">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-expand"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">해상도</span>
+                    <span class="info-value" id="crResolution">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">Frame Rate</span>
+                    <span class="info-value" id="crFps">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-layer-group"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">총 프레임 수</span>
+                    <span class="info-value" id="crFrameCount">-</span>
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="info-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                  <div class="info-content">
+                    <span class="info-title">총 재생시간</span>
+                    <span class="info-value" id="crDuration">-</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- [Right on Desktop / Bottom on Mobile] Creator Controls & Frame Manager -->
+        <div class="edit-panel-column">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div class="panel-title-group">
+                <i class="fa-solid fa-photo-film" style="color: #6366f1;"></i>
+                <h3>GIF 만들기 설정</h3>
+              </div>
+              <span class="panel-status-tag">Images → GIF</span>
+            </div>
+
+            <div class="subpanel-body">
+
+              <!-- 1. 이미지(프레임) 목록 및 순서 편집 -->
+              <div class="tool-control-card">
+                <div class="creator-section-header">
+                  <span class="control-section-label" style="margin-bottom: 0;">
+                    <i class="fa-solid fa-images" style="color:#6366f1;"></i> 이미지 목록 (드래그 또는 버튼으로 순서 변경)
+                  </span>
+                  <button type="button" class="btn-inline-add" id="btnCreatorAddMore">
+                    <i class="fa-solid fa-plus"></i> 추가
+                  </button>
+                </div>
+                <div class="creator-frame-list" id="creatorFrameList"></div>
+              </div>
+
+              <!-- 2. 출력 크기 & 비율 통일 -->
+              <div class="tool-control-card">
+                <span class="control-section-label">출력 크기 &amp; 비율</span>
+                <div class="creator-dim-inputs">
+                  <div class="dim-input-box">
+                    <label for="creatorWidthInput">가로(W)</label>
+                    <input type="number" id="creatorWidthInput" class="slider-num-input" value="640" min="32" max="1920">
+                    <span class="unit-text">px</span>
+                  </div>
+                  <span class="dim-times">×</span>
+                  <div class="dim-input-box">
+                    <label for="creatorHeightInput">세로(H)</label>
+                    <input type="number" id="creatorHeightInput" class="slider-num-input" value="480" min="32" max="1920">
+                    <span class="unit-text">px</span>
+                  </div>
+                </div>
+                <div class="preset-chips-list" id="creatorSizePresets" style="margin-top: 0.65rem;">
+                  <button type="button" class="scale-chip active-chip" data-csize="first">첫 이미지 기준</button>
+                  <button type="button" class="scale-chip" data-csize="480x480">480×480 (1:1)</button>
+                  <button type="button" class="scale-chip" data-csize="640x480">640×480 (4:3)</button>
+                  <button type="button" class="scale-chip" data-csize="800x450">800×450 (16:9)</button>
+                  <button type="button" class="scale-chip" data-csize="450x800">450×800 (9:16)</button>
+                </div>
+
+                <!-- 채우기 방식 (Contain vs Cover) -->
+                <div class="segmented-tabs" id="creatorFitTabs" style="margin-top: 0.85rem;">
+                  <button type="button" class="seg-tab active" data-fit="contain">
+                    <i class="fa-solid fa-fill-drip"></i> 여백 단색 채우기
+                  </button>
+                  <button type="button" class="seg-tab" data-fit="cover">
+                    <i class="fa-solid fa-up-right-and-down-left-from-center"></i> 꽉 채워 크롭
+                  </button>
+                </div>
+
+                <div class="color-picker-row" id="creatorBgColorRow">
+                  <span class="control-inline-label">여백 색상:</span>
+                  <input type="color" id="creatorBgColorInput" value="#000000" class="color-swatch-input">
+                  <div class="quick-color-dots" id="creatorQuickColors">
+                    <button type="button" class="color-dot active" data-color="#000000" style="background:#000000;" title="검정"></button>
+                    <button type="button" class="color-dot" data-color="#ffffff" style="background:#ffffff;" title="흰색"></button>
+                    <button type="button" class="color-dot" data-color="#1e293b" style="background:#1e293b;" title="다크 슬레이트"></button>
+                    <button type="button" class="color-dot" data-color="#f1f5f9" style="background:#f1f5f9;" title="밝은 회색"></button>
+                    <button type="button" class="color-dot" data-color="#6366f1" style="background:#6366f1;" title="인디고"></button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. 속도 & 반복 설정 -->
+              <div class="tool-control-card">
+                <div class="slider-label-row" style="margin-bottom: 0.35rem;">
+                  <span class="control-inline-label">이미지당 유지 시간</span>
+                  <span class="pct-badge" id="creatorDelayLabel">0.60초</span>
+                </div>
+                <input type="range" id="sliderCreatorDelay" min="10" max="300" step="5" value="60" class="custom-range-slider">
+                <div class="preset-chips-list" id="creatorDelayPresets" style="margin-top: 0.45rem;">
+                  <button type="button" class="scale-chip" data-delay="20">0.2초 (빠름)</button>
+                  <button type="button" class="scale-chip active-chip" data-delay="60">0.6초 (보통)</button>
+                  <button type="button" class="scale-chip" data-delay="100">1.0초</button>
+                  <button type="button" class="scale-chip" data-delay="150">1.5초 (느림)</button>
+                </div>
+
+                <div class="segmented-tabs" id="creatorLoopTabs" style="margin-top: 0.85rem;">
+                  <button type="button" class="seg-tab active" data-loop="normal">
+                    <i class="fa-solid fa-repeat"></i> 일반 무한 반복
+                  </button>
+                  <button type="button" class="seg-tab" data-loop="boomerang">
+                    <i class="fa-solid fa-arrows-left-right"></i> 왕복 부메랑
+                  </button>
+                </div>
+              </div>
+
+              <!-- 4. 장면 전환 페이드(Fade) 효과 -->
+              <div class="tool-control-card check-option-card">
+                <label class="check-card-header">
+                  <input type="checkbox" id="chkCreatorFade">
+                  <span class="check-card-title"><i class="fa-solid fa-wand-sparkles"></i> 장면 전환 페이드(Fade) 효과</span>
+                  <span class="control-badge-subtle">부드러운 전환</span>
+                </label>
+                <div class="check-card-detail" id="creatorFadeDetail" style="display: none;">
+                  <span class="control-section-label">페이드 부드러움 (중간 프레임 수)</span>
+                  <div class="option-chip-grid cols-3" id="creatorFadeStepChips">
+                    <button type="button" class="option-chip" data-fsteps="3">가볍게<small>3단계</small></button>
+                    <button type="button" class="option-chip active" data-fsteps="5">부드럽게<small>5단계</small></button>
+                    <button type="button" class="option-chip" data-fsteps="8">매우 부드럽게<small>8단계</small></button>
+                  </div>
+
+                  <span class="control-section-label" style="margin-top: 0.7rem;">전환 속도</span>
+                  <div class="option-chip-grid cols-3" id="creatorFadeSpeedChips">
+                    <button type="button" class="option-chip" data-fspeed="4">빠르게<small>0.04초/장</small></button>
+                    <button type="button" class="option-chip active" data-fspeed="6">보통<small>0.06초/장</small></button>
+                    <button type="button" class="option-chip" data-fspeed="10">천천히<small>0.10초/장</small></button>
+                  </div>
+
+                  <label class="inline-subcheck" style="margin-top: 0.7rem;">
+                    <input type="checkbox" id="chkCreatorFadeLoopEnd" checked>
+                    <span>마지막 이미지 → 첫 이미지로 돌아갈 때도 페이드 적용</span>
+                  </label>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="subpanel-footer">
+              <button type="button" class="btn-subpanel-go" id="btnCreatorGo">
+                <i class="fa-solid fa-sparkles"></i>
+                <span>Create GIF!</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast-popup" id="toastPopup" style="display: none;"></div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>
+      &copy; 2026 <strong>Smart GIF Studio</strong> • 100% Client-Side Private Processing
+      • Powered by <a href="https://컴수리샵.com" target="_blank" rel="noopener noreferrer">컴수리샵.com</a>
+    </p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="gif-engine.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
